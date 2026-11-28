@@ -200,6 +200,11 @@ section { padding: 28px 0; }
   box-shadow: 4px 4px 0 var(--ink);
   padding: 12px 24px;
   text-decoration: none;
+  /* every button the same size: wide enough for the longest label ("Coming to the App Store"), text centred */
+  min-width: 19rem;
+  max-width: 100%;
+  justify-content: center;
+  text-align: center;
 }
 a.button:hover { color: var(--ink); }
 .button--disabled { background: var(--lavender); cursor: default; }
