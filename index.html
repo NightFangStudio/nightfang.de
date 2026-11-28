@@ -11,6 +11,7 @@
 <link rel="apple-touch-icon" href="/assets/brand/apple-touch-icon.png">
 <link rel="preload" href="/assets/fonts/nunito.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/assets/style.css">
+<script src="/assets/site-hop.js"></script>
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Nightfang Studios">
 <meta property="og:title" content="Nightfang Studios">
@@ -22,14 +23,24 @@
 <body>
 <header class="site-header">
   <div class="container">
-    <a class="logo" href="/"><img src="/assets/brand/lockup.svg" alt="Nightfang" width="300" height="46"></a>
+    <a class="logo logo--studio" href="/"><img src="/assets/brand/lockup.svg" alt="Nightfang" width="300" height="46"><span class="studio-tag">Studios</span></a>
     <img class="deco" src="/assets/deco/moon.svg" alt="" aria-hidden="true" width="44" height="44">
   </div>
 </header>
 <main>
   <div class="container">
     <section class="hero">
-      <img class="deco-bat" src="/assets/deco/bat.svg" alt="" aria-hidden="true" width="96" height="48">
+      <button type="button" class="deco-bat bat-egg" aria-label="Bat"><svg viewBox="-12 -24 120 96" width="96" height="77" aria-hidden="true" focusable="false">
+        <defs>
+          <path id="bat-shape" d="M48 14 L44 6 L42 15 Q30 4 6 12 Q16 18 16 28 Q26 22 32 32 Q38 24 48 34 Q58 24 64 32 Q70 22 80 28 Q80 18 92 12 Q66 4 54 15 L52 6 Z" fill="#6a3fd6" stroke="#1a1030" stroke-width="3.5" stroke-linejoin="round"/>
+          <clipPath id="bat-wing-l"><rect x="-12" y="-24" width="56" height="96"/></clipPath>
+          <clipPath id="bat-wing-r"><rect x="52" y="-24" width="56" height="96"/></clipPath>
+          <clipPath id="bat-body"><rect x="41" y="-24" width="14" height="96"/></clipPath>
+        </defs>
+        <g class="wing wing--l"><use href="#bat-shape" clip-path="url(#bat-wing-l)"/></g>
+        <g class="wing wing--r"><use href="#bat-shape" clip-path="url(#bat-wing-r)"/></g>
+        <use href="#bat-shape" clip-path="url(#bat-body)"/>
+      </svg></button>
       <!-- PLACEHOLDER: studio copy (edit freely) -->
       <h1>Free apps.<br><span class="hl">No tracking, no ads, no paid features.</span></h1>
       <div class="actions">
@@ -102,5 +113,42 @@
     <p class="small">© Nightfang Studios · <a href="mailto:support@nightfang.de">support@nightfang.de</a></p>
   </div>
 </footer>
+<script>
+/* Easter egg: click the bat and it flies straight at the moon in the header and on off the screen. Then it comes back. */
+(() => {
+  const bat = document.querySelector(".bat-egg"), moon = document.querySelector(".site-header .deco");
+  if (!bat || !moon) return;
+  const calm = matchMedia("(prefers-reduced-motion: reduce)");
+  let busy = false;
+  bat.addEventListener("click", () => {
+    if (busy) return;
+    busy = true;
+    if (calm.matches) {
+      bat.animate([{ opacity: .95 }, { opacity: 0, offset: .2 }, { opacity: 0, offset: .8 }, { opacity: .95 }], { duration: 2400 }).finished.then(() => (busy = false));
+      return;
+    }
+    const b = bat.getBoundingClientRect(), m = moon.getBoundingClientRect();
+    const bx = b.left + b.width / 2, by = b.top + b.height / 2;
+    const dx = m.left + m.width / 2 - bx, dy = m.top + m.height / 2 - by;
+    /* straight line through the moon, carried on until the bat is well outside the window */
+    const len = Math.hypot(dx, dy) || 1, ux = dx / len, uy = dy / len, pad = 140;
+    const outX = ux > 0 ? (innerWidth + pad - bx) / ux : ux < 0 ? (-pad - bx) / ux : Infinity;
+    const outY = uy < 0 ? (-pad - by) / uy : uy > 0 ? (innerHeight + pad - by) / uy : Infinity;
+    const far = Math.max(len, Math.min(outX, outY)), atMoon = len / far;
+    const at = (x, y, s) => ({ transform: `translate(${x}px, ${y}px) rotate(8deg) scale(${s})` });
+    const flight = bat.animate([
+      { ...at(0, 0, 1) },
+      { ...at(-ux * 6, -uy * 6 + 4, 1), offset: .08 },                       /* crouch back */
+      { ...at(ux * far, uy * far, .45) },                                    /* straight past the moon and away */
+    ], { duration: 1600, easing: "cubic-bezier(.4, 0, .7, 1)", fill: "forwards" });
+    bat.classList.add("is-flying"); /* wings beat (CSS) */
+    setTimeout(() => moon.animate([{ rotate: "0deg" }, { rotate: "-16deg" }, { rotate: "9deg" }, { rotate: "0deg" }], { duration: 600, easing: "ease-in-out" }), 1600 * (.08 + .92 * Math.sqrt(atMoon)));
+    flight.finished
+      .then(() => new Promise((r) => setTimeout(r, 1600)))
+      .then(() => { flight.cancel(); bat.classList.remove("is-flying"); return bat.animate([{ ...at(0, -36, .9), opacity: 0 }, { ...at(0, 0, 1), opacity: .95 }], { duration: 650, easing: "ease-out" }).finished; })
+      .then(() => (busy = false));
+  });
+})();
+</script>
 </body>
 </html>

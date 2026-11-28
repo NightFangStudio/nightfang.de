@@ -78,9 +78,39 @@ h3 { font-size: 1.25rem; }
 .site-header .logo { display: inline-block; line-height: 0; }
 .site-header .logo img { height: 46px; width: auto; }
 .site-header .deco { width: 44px; flex: none; }
-.logo--app { display: inline-flex !important; align-items: center; gap: 10px; text-decoration: none; line-height: 1 !important; }
-.logo--app img { width: 40px; height: 40px; border-radius: 10px; border: var(--border); }
-.logo--app span { font-weight: 900; font-size: 1.6rem; color: var(--moon); text-shadow: 3px 3px 0 var(--ink); }
+/* Easter egg (Moonbite home): the header paw walks to the app icon and bites it. Script at the end of moonbite/index.html. */
+.paw-egg { display: block; line-height: 0; cursor: pointer; flex: none; padding: 0; border: 0; background: none; border-radius: 12px; }
+.paw-egg:focus-visible { outline: 3px solid var(--moon); outline-offset: 4px; }
+.paw-egg .deco { transition: opacity .3s ease, transform .3s ease; }
+.paw-egg.is-away .deco { opacity: 0; transform: scale(.6); }
+.icon-bite { display: block; position: relative; width: 104px; height: 104px; margin-bottom: 18px; }
+.icon-bite .app-icon { margin: 0; }
+.bite-layer { position: absolute; inset: 0; border-radius: 24px; overflow: hidden; pointer-events: none; }
+/* second layer covers the icon's offset drop shadow, so the shadow is bitten too */
+.bite-layer--shadow { transform: translate(5px, 5px); }
+.bite-layer .bite {
+  position: absolute; width: 30px; height: 30px; margin: -15px 0 0 -15px;
+  border-radius: 50%; background: var(--night); border: 3px solid var(--ink); transform: scale(0);
+}
+.bite-layer--shadow .bite { border: 0; translate: -5px -5px; }
+.bite-layer .bite:nth-child(1) { left: 106px; top: 30px; }
+.bite-layer .bite:nth-child(2) { left: 102px; top: 52px; }
+.icon-bite.is-bitten .bite { transform: none; }
+.paw-layer { position: absolute; left: 0; top: 0; z-index: 10; pointer-events: none; }
+.paw-print, .paw-walker { position: absolute; background: url("/assets/deco/paw.svg") center / contain no-repeat; }
+.paw-print { opacity: 0; }
+.paw-print.is-down { opacity: .55; }
+@media (prefers-reduced-motion: no-preference) {
+  .paw-egg:hover:not(.is-away) .deco { transform: rotate(-10deg); }
+  .paw-print.is-down { animation: egg-print .25s ease-out; }
+  .icon-bite.is-bitten .bite { animation: egg-bite .12s ease-out; }
+  .icon-bite.is-bitten .app-icon { animation: egg-shake .4s ease-in-out .05s; }
+}
+@keyframes egg-print { from { opacity: 0; scale: 1.5; } to { opacity: .55; scale: 1; } }
+@keyframes egg-bite { from { transform: scale(0); } to { transform: none; } }
+@keyframes egg-shake { 0%, 100% { transform: none; } 25% { transform: rotate(-6deg); } 60% { transform: rotate(4deg); } }
+.logo--studio { display: inline-flex !important; flex-direction: column; align-items: flex-end; gap: 0; text-decoration: none; line-height: 1 !important; }
+.studio-tag { font-weight: 900; font-size: 0.95rem; letter-spacing: 0.22em; text-transform: uppercase; color: var(--lavender); text-shadow: 2px 2px 0 var(--ink); margin-right: -0.22em; margin-top: -8px; -webkit-text-stroke: 4px var(--ink); paint-order: stroke fill; }
 
 /* Hero */
 .hero { padding: 40px 0 28px; position: relative; }
@@ -97,6 +127,24 @@ h3 { font-size: 1.25rem; }
   display: block;
 }
 .hero .deco-bat { position: absolute; right: 0; top: 18px; width: 96px; transform: rotate(8deg); opacity: .95; }
+/* Easter egg (nightfang.de home): the bat is a button; the flight is in the script at the end of nightfang/index.html */
+.bat-egg { padding: 0; border: 0; background: none; cursor: pointer; line-height: 0; border-radius: 12px; }
+/* the SVG has 12/24 units of room round the 96x48 bat for the wing tips; size it so the bat itself fills the button */
+.bat-egg svg { display: block; width: 125%; max-width: none; height: auto; overflow: visible; margin: -25% -12.5%; }
+.bat-egg:focus-visible { outline: 3px solid var(--moon); outline-offset: 4px; }
+/* wings hinge at the shoulders (SVG user units) */
+.bat-egg .wing, .hop-bat .wing { transform-box: view-box; }
+.bat-egg .wing--l, .hop-bat .wing--l { transform-origin: 44px 16px; }
+.bat-egg .wing--r, .hop-bat .wing--r { transform-origin: 52px 16px; }
+.hop-bat .wing--l { animation: bat-flap-l .18s ease-in-out infinite; }
+.hop-bat .wing--r { animation: bat-flap-r .18s ease-in-out infinite; }
+@media (prefers-reduced-motion: no-preference) {
+  .bat-egg.is-flying .wing--l { animation: bat-flap-l .2s ease-in-out infinite; }
+  .bat-egg.is-flying .wing--r { animation: bat-flap-r .2s ease-in-out infinite; }
+}
+/* upstroke: tips rise and wings stretch; downstroke: tips sweep down and fold in a little */
+@keyframes bat-flap-l { 0%, 100% { transform: none; } 30% { transform: rotate(28deg); } 75% { transform: rotate(-22deg) scaleX(.8); } }
+@keyframes bat-flap-r { 0%, 100% { transform: none; } 30% { transform: rotate(-28deg); } 75% { transform: rotate(22deg) scaleX(.8); } }
 
 section { padding: 28px 0; }
 
@@ -316,11 +364,22 @@ a.button--ghost:hover { color: var(--moon); }
 /* FAQ */
 .faq { display: grid; gap: 14px; max-width: 760px; }
 .faq details { background: var(--night-deep); border: var(--border); border-radius: 18px; box-shadow: 4px 4px 0 var(--ink); padding: 14px 20px; }
+.faq details:hover, .faq details[open] { background: #2a1752; }
 .faq summary { cursor: pointer; font-weight: 900; font-size: 1.1rem; color: var(--moon); list-style: none; }
 .faq summary::-webkit-details-marker { display: none; }
-.faq summary::after { content: "+"; float: right; color: var(--lavender); }
-.faq details[open] summary::after { content: "–"; }
+.faq summary:focus-visible { outline: 3px solid var(--moon); outline-offset: 6px; border-radius: 6px; }
+.faq summary::after { content: "+"; float: right; color: var(--lavender); display: inline-block; }
+.faq details[open]:not(.is-closing) summary::after { transform: rotate(45deg); }
+.faq details.is-closing p { opacity: 0; transition: opacity .12s linear; }
 .faq details p { margin: 10px 0 0; }
+@media (prefers-reduced-motion: no-preference) {
+  .faq details { transition: transform .15s ease, box-shadow .15s ease, background .15s ease; }
+  .faq details:hover { transform: translate(-2px, -2px); box-shadow: 6px 6px 0 var(--ink); }
+  .faq summary::after { transition: transform .25s ease; }
+  /* the answer fades in; the open/close height animation is in the script at the end of moonbite/index.html */
+  .faq details[open] p { animation: faq-in .2s ease-out; }
+}
+@keyframes faq-in { from { opacity: 0; } to { opacity: 1; } }
 
 /* Call to action */
 .cta { text-align: center; padding: 34px 22px; }
@@ -328,3 +387,17 @@ a.button--ghost:hover { color: var(--moon); }
 .cta .actions { justify-content: center; }
 
 .section-intro { max-width: 56ch; color: var(--lavender); margin: -4px 0 22px; }
+
+/* Hop between the two sites (script: /assets/site-hop.js): a bat flies corner to corner and night follows it across
+   the page along a soft diagonal edge. Only transform animates, so the browser can run it smoothly on the GPU. */
+.hop-sweep { position: fixed; z-index: 1000; pointer-events: none; will-change: transform; }
+/* the band's edge sits at its middle; ~140px of gradient so it reads as a soft dusk line, not a hard cut */
+.hop-sweep--behind { background: linear-gradient(90deg, var(--night-deep) calc(50% - 70px), rgba(31, 16, 64, 0) calc(50% + 70px)); }
+.hop-sweep--ahead { background: linear-gradient(90deg, rgba(31, 16, 64, 0) calc(50% - 70px), var(--night-deep) calc(50% + 70px)); }
+/* arriving: plain night until the script's sweep takes over; if the script never gets that far it lifts anyway */
+html.hop-in body::after {
+  content: ""; position: fixed; inset: 0; z-index: 1000; pointer-events: none;
+  background: var(--night-deep); animation: hop-lift .4s ease-in 1.6s forwards;
+}
+@keyframes hop-lift { to { opacity: 0; } }
+.hop-bat { position: fixed; left: 0; top: 0; width: 96px; height: 77px; margin: -38px 0 0 -48px; z-index: 1001; pointer-events: none; overflow: visible; will-change: transform; }
