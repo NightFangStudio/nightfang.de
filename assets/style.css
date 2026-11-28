@@ -17,10 +17,16 @@
   --cream: #fff7ee;
   --accent: #ff4d6d;
 
-  --radius: 22px;
-  --border: 3px solid var(--ink);
-  --shadow: 5px 5px 0 var(--ink);
+  /* edges: outlines and lift shadows of boxes and buttons. Lighter than --ink so they show on the night background */
+  --edge: #3e3558;
+  --border: 3px solid var(--edge);
+  --shadow: 5px 5px 0 var(--edge);          /* boxes and buttons */
+  --shadow-hover: 7px 7px 0 var(--edge);    /* lifted on hover (with translate(-2px, -2px)) */
+  --shadow-lg: 8px 8px 0 var(--edge);       /* big featured pieces: app card, phone frames */
+  --radius: 22px;                            /* panels, FAQ cards */
+  --radius-lg: 28px;                         /* the big app card */
   --gutter: 16px;
+  --grid-gap: 20px;
   color-scheme: dark;
 }
 
@@ -49,7 +55,8 @@ img, svg { max-width: 100%; height: auto; }
 
 a { color: var(--lavender); text-underline-offset: 3px; text-decoration-thickness: 2px; }
 a:hover { color: var(--moon); }
-a:focus-visible, .button:focus-visible, .card:focus-visible {
+/* one focus ring everywhere */
+a:focus-visible, .button:focus-visible, .paw-egg:focus-visible, .bat-egg:focus-visible, .faq details:has(summary:focus-visible) {
   outline: 3px solid var(--moon);
   outline-offset: 3px;
 }
@@ -80,7 +87,6 @@ h3 { font-size: 1.25rem; }
 .site-header .deco { width: 44px; flex: none; }
 /* Easter egg (Moonbite home): the header paw walks to the app icon and bites it. Script at the end of moonbite/index.html. */
 .paw-egg { display: block; line-height: 0; cursor: pointer; flex: none; padding: 0; border: 0; background: none; border-radius: 12px; }
-.paw-egg:focus-visible { outline: 3px solid var(--moon); outline-offset: 4px; }
 .paw-egg .deco { transition: opacity .3s ease, transform .3s ease; }
 .paw-egg.is-away .deco { opacity: 0; transform: scale(.6); }
 .icon-bite { display: block; position: relative; width: 104px; height: 104px; margin-bottom: 18px; }
@@ -90,7 +96,7 @@ h3 { font-size: 1.25rem; }
 .bite-layer--shadow { transform: translate(5px, 5px); }
 .bite-layer .bite {
   position: absolute; width: 30px; height: 30px; margin: -15px 0 0 -15px;
-  border-radius: 50%; background: var(--night); border: 3px solid var(--ink); transform: scale(0);
+  border-radius: 50%; background: var(--night); border: var(--border); transform: scale(0);
 }
 .bite-layer--shadow .bite { border: 0; translate: -5px -5px; }
 .bite-layer .bite:nth-child(1) { left: 106px; top: 30px; }
@@ -131,7 +137,6 @@ h3 { font-size: 1.25rem; }
 .bat-egg { padding: 0; border: 0; background: none; cursor: pointer; line-height: 0; border-radius: 12px; }
 /* the SVG has 12/24 units of room round the 96x48 bat for the wing tips; size it so the bat itself fills the button */
 .bat-egg svg { display: block; width: 125%; max-width: none; height: auto; overflow: visible; margin: -25% -12.5%; }
-.bat-egg:focus-visible { outline: 3px solid var(--moon); outline-offset: 4px; }
 /* wings hinge at the shoulders (SVG user units) */
 .bat-egg .wing, .hop-bat .wing { transform-box: view-box; }
 .bat-egg .wing--l, .hop-bat .wing--l { transform-origin: 44px 16px; }
@@ -158,31 +163,11 @@ section { padding: 28px 0; }
 }
 .panel > :last-child { margin-bottom: 0; }
 
-/* Cards */
-.card-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(min(100%, 260px), 1fr));
-  gap: 22px;
-}
-.card {
-  display: flex;
-  gap: 16px;
-  align-items: center;
-  text-decoration: none;
-  color: var(--cream);
-  background: var(--night-deep);
-  border: var(--border);
-  border-radius: var(--radius);
-  box-shadow: var(--shadow);
-  padding: 18px;
-}
-.card img { width: 72px; height: 72px; border-radius: 18px; border: var(--border); flex: none; }
-.card h3 { margin: 0 0 4px; }
-.card p { margin: 0; color: var(--lavender); font-size: .98rem; line-height: 1.4; }
-.card:hover { color: var(--cream); background: var(--violet); }
+
+/* Lift on hover: the same for buttons and FAQ cards */
 @media (prefers-reduced-motion: no-preference) {
-  .card, .button { transition: transform .15s ease, box-shadow .15s ease, background .15s ease; }
-  .card:hover, a.button:hover { transform: translate(-2px, -2px); box-shadow: 7px 7px 0 var(--ink); }
+  .button, .faq details { transition: transform .15s ease, box-shadow .15s ease, background .15s ease; }
+  a.button:hover, .faq details:hover { transform: translate(-2px, -2px); box-shadow: var(--shadow-hover); }
 }
 
 /* Buttons */
@@ -197,7 +182,7 @@ section { padding: 28px 0; }
   background: var(--moon);
   border: var(--border);
   border-radius: 999px;
-  box-shadow: 4px 4px 0 var(--ink);
+  box-shadow: var(--shadow);
   padding: 12px 24px;
   text-decoration: none;
   /* every button the same size: wide enough for the longest label ("Coming to the App Store"), text centred */
@@ -209,33 +194,7 @@ section { padding: 28px 0; }
 a.button:hover { color: var(--ink); }
 .button--disabled { background: var(--lavender); cursor: default; }
 
-/* Screenshot frames */
-.shots {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(min(42vw, 180px), 220px));
-  justify-content: start;
-  gap: 20px;
-}
-.shot {
-  aspect-ratio: 9 / 19.5;
-  border: var(--border);
-  border-radius: 28px;
-  box-shadow: var(--shadow);
-  background: var(--night-deep);
-  display: grid;
-  place-items: center;
-  text-align: center;
-  color: var(--lavender);
-  font-weight: 800;
-  padding: 16px;
-  overflow: hidden;
-}
-.shot img { width: 100%; height: 100%; object-fit: cover; }
 
-/* Feature list */
-.features { display: grid; gap: 20px; grid-template-columns: repeat(auto-fill, minmax(min(100%, 230px), 1fr)); }
-.features .panel h3 { font-size: 1.15rem; }
-.features .panel p { margin: 0; }
 
 /* Long text */
 .prose { max-width: 68ch; }
@@ -249,12 +208,12 @@ a.button:hover { color: var(--ink); }
   padding: 26px 0 34px;
   border-top: var(--border);
   background: var(--night-deep);
-  font-size: .98rem;
+  font-size: .95rem;
 }
 .site-footer nav { display: flex; flex-wrap: wrap; gap: 6px 22px; }
 .site-footer a { color: var(--cream); font-weight: 800; text-decoration: none; }
 .site-footer a:hover { color: var(--moon); text-decoration: underline; }
-.site-footer .small { margin: 12px 0 0; color: var(--lavender); font-size: .9rem; }
+.site-footer .small { margin: 12px 0 0; color: var(--lavender); font-size: .875rem; }
 
 /* 404 + forwarder */
 .center-page { text-align: center; padding: 64px 0; }
@@ -276,20 +235,17 @@ a.button:hover { color: var(--ink); }
 
 .hero--split { display: grid; gap: 36px; align-items: center; padding-top: 28px; }
 @media (min-width: 860px) { .hero--split { grid-template-columns: 1.1fr .9fr; } }
-.hero .kicker {
-  display: inline-block; font-weight: 900; font-size: .85rem; letter-spacing: .12em;
-  text-transform: uppercase; color: var(--lavender); margin-bottom: 10px;
-}
 .hero h1 .hl { color: var(--cream); }
 .hero .actions { display: flex; flex-wrap: wrap; gap: 14px; align-items: center; }
 
-.button--ghost { background: transparent; color: var(--cream); }
+/* second button: solid violet fill so it reads as a button on the night background (a see-through one melted into it) */
+.button--ghost { background: var(--violet); color: var(--cream); }
 a.button--ghost:hover { color: var(--moon); }
 
 .badge {
   display: inline-block; font-weight: 900; font-size: .8rem; letter-spacing: .06em;
   text-transform: uppercase; color: var(--ink); background: var(--moon);
-  border: 2px solid var(--ink); border-radius: 999px; padding: 2px 10px;
+  border: 2px solid var(--edge); border-radius: 999px; padding: 2px 10px;
 }
 .badge--soft { background: var(--lavender); }
 
@@ -297,7 +253,7 @@ a.button--ghost:hover { color: var(--moon); }
 .phones { position: relative; height: 440px; max-width: 420px; margin: 0 auto; width: 100%; }
 .phone {
   position: absolute; width: 200px; aspect-ratio: 600 / 1304;
-  border: 4px solid var(--ink); border-radius: 30px; box-shadow: 8px 8px 0 var(--ink);
+  border: 4px solid var(--ink); border-radius: 30px; box-shadow: var(--shadow-lg);
   overflow: hidden; background: #000;
 }
 .phone img { width: 100%; height: 100%; object-fit: cover; display: block; }
@@ -309,41 +265,41 @@ a.button--ghost:hover { color: var(--moon); }
 }
 
 /* Promise panels */
-.promise { display: grid; gap: 20px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr)); }
+.promise { display: grid; gap: var(--grid-gap); grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr)); }
 .promise .panel { position: relative; padding-top: 26px; }
 .promise .panel img { position: absolute; right: 14px; top: -22px; width: 56px; height: auto; }
 .promise .panel:nth-child(2) img { transform: rotate(-12deg); }
-.promise .panel h3 { font-size: 1.4rem; }
+.promise .panel h3 { font-size: 1.2rem; }
 .promise .panel p { margin: 0; color: var(--cream); }
 
 /* App feature card (studio page) */
 .app-feature {
   display: grid; gap: 24px; align-items: center;
-  background: var(--night-deep); border: var(--border); border-radius: 28px;
-  box-shadow: 8px 8px 0 var(--ink); padding: 26px; overflow: hidden;
+  background: var(--night-deep); border: var(--border); border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-lg); padding: 26px; overflow: hidden;
 }
 @media (min-width: 760px) { .app-feature { grid-template-columns: 1fr 220px; padding: 34px 40px; } }
 .app-feature .app-head { display: flex; align-items: center; gap: 16px; margin-bottom: 12px; }
-.app-feature .app-head img { width: 84px; height: 84px; border-radius: 20px; border: var(--border); box-shadow: 4px 4px 0 var(--ink); }
+.app-feature .app-head img { width: 84px; height: 84px; border-radius: 20px; border: var(--border); box-shadow: var(--shadow); }
 .app-feature h3 { font-size: 2rem; margin: 0 0 4px; }
 .app-feature p { color: var(--cream); }
 .app-feature ul { margin: 0 0 20px; padding-left: 1.1em; color: var(--cream); }
 .app-feature .phone { position: static; width: 100%; max-width: 220px; margin: 0 auto; transform: rotate(4deg); }
 
 /* Feature grid */
-.feature-grid { display: grid; gap: 20px; grid-template-columns: repeat(auto-fill, minmax(min(100%, 240px), 1fr)); }
-.feature-grid .panel h3 { font-size: 1.15rem; margin-bottom: .35em; }
-.feature-grid .panel p { margin: 0; font-size: .98rem; }
+.feature-grid { display: grid; gap: var(--grid-gap); grid-template-columns: repeat(auto-fill, minmax(min(100%, 240px), 1fr)); }
+.feature-grid .panel h3 { font-size: 1.2rem; margin-bottom: .35em; }
+.feature-grid .panel p { margin: 0; font-size: .95rem; }
 
 /* Gallery */
 .gallery {
-  display: grid; gap: 20px; padding: 8px 0 22px;
+  display: grid; gap: var(--grid-gap); padding: 8px 0 22px;
   grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
 }
 .gallery figure { margin: 0; min-width: 0; }
-.gallery .phone { position: static; width: 100%; box-shadow: 5px 5px 0 var(--ink); border-radius: 26px; }
+.gallery .phone { position: static; width: 100%; box-shadow: var(--shadow); border-radius: 26px; }
 .gallery figcaption { text-align: center; font-weight: 800; color: var(--lavender); margin-top: 10px; font-size: .95rem; }
-.credit { color: var(--lavender); font-size: .85rem; max-width: 70ch; }
+.credit { color: var(--lavender); font-size: .875rem; max-width: 70ch; }
 
 /* What leaves your phone */
 .leaves { width: 100%; border-collapse: separate; border-spacing: 0; }
@@ -351,8 +307,8 @@ a.button--ghost:hover { color: var(--moon); }
 .leaves th { color: var(--moon); font-weight: 900; }
 .leaves tr:last-child td { border-bottom: 0; }
 .table-wrap { overflow-x: auto; }
-.leaves-grid { display: grid; gap: 20px; }
-.leaves-grid h3 { font-size: 1.2rem; margin: 0 0 10px; }
+.leaves-grid { display: grid; gap: var(--grid-gap); }
+.leaves-grid h3 { font-size: 1.2rem; margin: 0 0 .35em; }
 .stays ul { list-style: none; margin: 0; padding: 0; }
 .stays li { position: relative; padding: 6px 0 6px 30px; color: var(--cream); }
 .stays li::before { content: "✓"; position: absolute; left: 0; top: 4px; font-weight: 900; color: var(--moon); }
@@ -368,18 +324,16 @@ a.button--ghost:hover { color: var(--moon); }
 
 /* FAQ */
 .faq { display: grid; gap: 14px; max-width: 760px; }
-.faq details { background: var(--night-deep); border: var(--border); border-radius: 18px; box-shadow: 4px 4px 0 var(--ink); padding: 14px 20px; }
-.faq details:hover, .faq details[open] { background: #2a1752; }
+.faq details { background: var(--night-deep); border: var(--border); border-radius: var(--radius); box-shadow: var(--shadow); padding: 14px 22px; }
+.faq details:hover, .faq details[open] { background: var(--night); }
 .faq summary { cursor: pointer; font-weight: 900; font-size: 1.1rem; color: var(--moon); list-style: none; }
 .faq summary::-webkit-details-marker { display: none; }
-.faq summary:focus-visible { outline: 3px solid var(--moon); outline-offset: 6px; border-radius: 6px; }
+.faq summary:focus-visible { outline: none; } /* the ring goes round the whole card (see the focus rule at the top) */
 .faq summary::after { content: "+"; float: right; color: var(--lavender); display: inline-block; }
 .faq details[open]:not(.is-closing) summary::after { transform: rotate(45deg); }
 .faq details.is-closing p { opacity: 0; transition: opacity .12s linear; }
 .faq details p { margin: 10px 0 0; }
 @media (prefers-reduced-motion: no-preference) {
-  .faq details { transition: transform .15s ease, box-shadow .15s ease, background .15s ease; }
-  .faq details:hover { transform: translate(-2px, -2px); box-shadow: 6px 6px 0 var(--ink); }
   .faq summary::after { transition: transform .25s ease; }
   /* the answer fades in; the open/close height animation is in the script at the end of moonbite/index.html */
   .faq details[open] p { animation: faq-in .2s ease-out; }
