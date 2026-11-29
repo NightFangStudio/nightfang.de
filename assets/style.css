@@ -35,6 +35,9 @@
 *::after { box-sizing: border-box; }
 
 html { -webkit-text-size-adjust: 100%; }
+/* in-page links ("See our apps") glide down instead of jumping; the heading stops a little below the top edge */
+@media (prefers-reduced-motion: no-preference) { html { scroll-behavior: smooth; } }
+[id] { scroll-margin-top: 24px; }
 
 body {
   margin: 0;
@@ -68,7 +71,9 @@ h1, h2, h3 {
   text-shadow: 3px 3px 0 var(--ink);
   margin: 0 0 .5em;
 }
-h1 { font-size: clamp(2.2rem, 8vw, 3.6rem); letter-spacing: .01em; }
+h1 { font-size: clamp(2.2rem, 8vw, 3.6rem); letter-spacing: .01em; margin-bottom: 16px; }
+/* one rhythm: 56px between sections, 20px from a heading to what it heads */
+h2 { margin-bottom: 20px; }
 h2 { font-size: clamp(1.5rem, 5vw, 2.1rem); }
 h3 { font-size: 1.25rem; }
 
@@ -89,7 +94,7 @@ h3 { font-size: 1.25rem; }
 .paw-egg { display: block; line-height: 0; cursor: pointer; flex: none; padding: 0; border: 0; background: none; border-radius: 12px; }
 .paw-egg .deco { transition: opacity .3s ease, transform .3s ease; }
 .paw-egg.is-away .deco { opacity: 0; transform: scale(.6); }
-.icon-bite { display: block; position: relative; width: 104px; height: 104px; margin-bottom: 18px; }
+.icon-bite { display: block; position: relative; width: 104px; height: 104px; margin-bottom: 20px; }
 .icon-bite .app-icon { margin: 0; }
 .bite-layer { position: absolute; inset: 0; border-radius: 24px; overflow: hidden; pointer-events: none; }
 /* second layer covers the icon's offset drop shadow, so the shadow is bitten too */
@@ -119,7 +124,7 @@ h3 { font-size: 1.25rem; }
 .studio-tag { font-weight: 900; font-size: 0.95rem; letter-spacing: 0.22em; text-transform: uppercase; color: var(--lavender); text-shadow: 2px 2px 0 var(--ink); margin-right: -0.22em; margin-top: -8px; -webkit-text-stroke: 4px var(--ink); paint-order: stroke fill; }
 
 /* Hero */
-.hero { padding: 40px 0 28px; position: relative; }
+.hero { padding: 32px 0 28px; position: relative; }
 .hero p.lead { font-size: 1.2rem; max-width: 34ch; margin: 0 0 24px; }
 /* Keep the lead's first sentence on one line where it fits (wraps normally on phones) */
 .hero--split p.lead { max-width: none; }
@@ -152,6 +157,7 @@ h3 { font-size: 1.25rem; }
 @keyframes bat-flap-r { 0%, 100% { transform: none; } 30% { transform: rotate(-28deg); } 75% { transform: rotate(22deg) scaleX(.8); } }
 
 section { padding: 28px 0; }
+section > :last-child { margin-bottom: 0; }
 
 /* Comic panel */
 .panel {
@@ -162,6 +168,7 @@ section { padding: 28px 0; }
   padding: 20px 22px;
 }
 .panel > :last-child { margin-bottom: 0; }
+.panel h3 { font-size: 1.2rem; margin: 0 0 8px; }
 
 
 /* Lift on hover: the same for buttons and FAQ cards */
@@ -204,7 +211,7 @@ a.button:hover { color: var(--ink); }
 
 /* Footer */
 .site-footer {
-  margin-top: 48px;
+  margin-top: 28px;
   padding: 26px 0 34px;
   border-top: var(--border);
   background: var(--night-deep);
@@ -233,7 +240,7 @@ a.button:hover { color: var(--ink); }
 
 /* ---------- Revision 2: fuller pages ---------- */
 
-.hero--split { display: grid; gap: 36px; align-items: center; padding-top: 28px; }
+.hero--split { display: grid; gap: 36px; align-items: center; }
 @media (min-width: 860px) { .hero--split { grid-template-columns: 1.1fr .9fr; } }
 .hero h1 .hl { color: var(--cream); }
 .hero .actions { display: flex; flex-wrap: wrap; gap: 14px; align-items: center; }
@@ -269,7 +276,6 @@ a.button--ghost:hover { color: var(--moon); }
 .promise .panel { position: relative; padding-top: 26px; }
 .promise .panel img { position: absolute; right: 14px; top: -22px; width: 56px; height: auto; }
 .promise .panel:nth-child(2) img { transform: rotate(-12deg); }
-.promise .panel h3 { font-size: 1.2rem; }
 .promise .panel p { margin: 0; color: var(--cream); }
 
 /* App feature card (studio page) */
@@ -288,18 +294,18 @@ a.button--ghost:hover { color: var(--moon); }
 
 /* Feature grid */
 .feature-grid { display: grid; gap: var(--grid-gap); grid-template-columns: repeat(auto-fill, minmax(min(100%, 240px), 1fr)); }
-.feature-grid .panel h3 { font-size: 1.2rem; margin-bottom: .35em; }
+
 .feature-grid .panel p { margin: 0; font-size: .95rem; }
 
 /* Gallery */
 .gallery {
-  display: grid; gap: var(--grid-gap); padding: 8px 0 22px;
+  display: grid; gap: var(--grid-gap);
   grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
 }
 .gallery figure { margin: 0; min-width: 0; }
 .gallery .phone { position: static; width: 100%; box-shadow: var(--shadow); border-radius: 26px; }
 .gallery figcaption { text-align: center; font-weight: 800; color: var(--lavender); margin-top: 10px; font-size: .95rem; }
-.credit { color: var(--lavender); font-size: .875rem; max-width: 70ch; }
+.credit { color: var(--lavender); font-size: .875rem; max-width: 70ch; margin: 20px 0 0; }
 
 /* What leaves your phone */
 .leaves { width: 100%; border-collapse: separate; border-spacing: 0; }
@@ -308,7 +314,6 @@ a.button--ghost:hover { color: var(--moon); }
 .leaves tr:last-child td { border-bottom: 0; }
 .table-wrap { overflow-x: auto; }
 .leaves-grid { display: grid; gap: var(--grid-gap); }
-.leaves-grid h3 { font-size: 1.2rem; margin: 0 0 .35em; }
 .stays ul { list-style: none; margin: 0; padding: 0; }
 .stays li { position: relative; padding: 6px 0 6px 30px; color: var(--cream); }
 .stays li::before { content: "✓"; position: absolute; left: 0; top: 4px; font-weight: 900; color: var(--moon); }
@@ -323,7 +328,7 @@ a.button--ghost:hover { color: var(--moon); }
 }
 
 /* FAQ */
-.faq { display: grid; gap: 14px; max-width: 760px; }
+.faq { display: grid; gap: var(--grid-gap); max-width: 760px; }
 .faq details { background: var(--night-deep); border: var(--border); border-radius: var(--radius); box-shadow: var(--shadow); padding: 14px 22px; }
 .faq details:hover, .faq details[open] { background: var(--night); }
 .faq summary { cursor: pointer; font-weight: 900; font-size: 1.1rem; color: var(--moon); list-style: none; }
@@ -345,7 +350,7 @@ a.button--ghost:hover { color: var(--moon); }
 .cta p { max-width: 46ch; margin: 0 auto 20px; }
 .cta .actions { justify-content: center; }
 
-.section-intro { max-width: 56ch; color: var(--lavender); margin: -4px 0 22px; }
+.section-intro { max-width: 56ch; color: var(--lavender); margin: -12px 0 20px; }
 
 /* Hop between the two sites (script: /assets/site-hop.js): a bat flies corner to corner and night follows it across
    the page along a soft diagonal edge. Only transform animates, so the browser can run it smoothly on the GPU. */
