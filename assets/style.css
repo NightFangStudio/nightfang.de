@@ -192,7 +192,7 @@ section > :last-child { margin-bottom: 0; }
   box-shadow: var(--shadow);
   padding: 12px 24px;
   text-decoration: none;
-  /* every button the same size: wide enough for the longest label ("Coming to the App Store"), text centred */
+  /* every button the same size: wide enough for the longest label ("Download on the App Store"), text centred */
   min-width: 19rem;
   max-width: 100%;
   justify-content: center;
