@@ -250,6 +250,28 @@
     frame = requestAnimationFrame(tick);
   }
 
+  /* download and decode the song before the click, so the click only has to press play. Decoding goes through an
+     offline context: it needs no user gesture and plays fine in the real one (created on the click) later */
+  let wanted = false;
+  function prepare() {
+    if (!song) {
+      const off = new OfflineAudioContext(2, 1, 44100);
+      song = fetch("/audio/sparta.m4a").then((r) => r.arrayBuffer()).then((b) => off.decodeAudioData(b));
+      song.catch(() => (song = null)); /* a failed early load is retried on the click */
+    }
+    if (!hits && !wanted) {
+      wanted = true;
+      fetch("/audio/sparta.json").then((r) => r.json()).then((d) => (hits = d.hits)).catch(() => (wanted = false));
+    }
+  }
+  /* start loading when the panel comes near the screen (not on Data Saver), or at the latest on hover, focus or touch */
+  if (!navigator.connection?.saveData && "IntersectionObserver" in window) {
+    const near = new IntersectionObserver((es) => { if (es.some((e) => e.isIntersecting)) { near.disconnect(); prepare(); } },
+                                          { rootMargin: "400px" });
+    near.observe(egg);
+  }
+  for (const ev of ["pointerenter", "focus", "touchstart"]) egg.addEventListener(ev, prepare, { once: true, passive: true });
+
   function start() {
     playing = true; next = 0; seen = 0; cascade = { kind: -1 }; stacks = [];
     egg.classList.add("is-on"); egg.setAttribute("aria-pressed", "true");
@@ -261,8 +283,7 @@
     /* Web Audio, not an <audio> element: its clock says when sound actually reaches the speakers */
     ctx = ctx || new AudioContext();
     ctx.resume();
-    song = song || fetch("/audio/sparta.m4a").then((r) => r.arrayBuffer()).then((b) => ctx.decodeAudioData(b));
-    if (!hits) fetch("/audio/sparta.json").then((r) => r.json()).then((d) => (hits = d.hits)).catch(() => {});
+    prepare();
     const id = ++run; /* a quick stop and start must not leave the first start's song playing too */
     song.then((buffer) => {
       if (!playing || id !== run) return;
