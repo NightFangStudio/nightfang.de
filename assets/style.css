@@ -278,6 +278,81 @@ a.button--ghost:hover { color: var(--moon); }
 .promise .panel:nth-child(2) img { transform: rotate(-12deg); }
 .promise .panel p { margin: 0; color: var(--cream); }
 
+/* Easter egg (nightfang.de home): the "No tracking" panel is a button; it plays a song and pops error windows on its
+   hits. Script at the end of nightfang/index.html. */
+.tracking-egg { cursor: pointer; user-select: none; -webkit-tap-highlight-color: transparent; }
+.tracking-egg:focus-visible { outline: 3px solid var(--moon); outline-offset: 3px; }
+.tracking-egg.is-on { background: var(--night); }
+.tracking-egg.is-on h3 { color: var(--accent); }
+@media (prefers-reduced-motion: no-preference) {
+  .tracking-egg { transition: transform .15s ease, box-shadow .15s ease, background .15s ease; }
+  .tracking-egg:hover { transform: translate(-2px, -2px); box-shadow: var(--shadow-hover); }
+  .tracking-egg:active { transform: translate(2px, 2px); box-shadow: 2px 2px 0 var(--edge); }
+  .promise .tracking-egg:hover img { animation: egg-glitch .5s steps(2, jump-none) infinite; }
+  .tracking-egg:hover h3 { animation: egg-flicker 1.6s steps(1) infinite; }
+  .tracking-egg.is-on img { animation: egg-glitch .22s steps(2, jump-none) infinite; }
+}
+@keyframes egg-glitch {
+  0% { transform: rotate(-12deg); }
+  50% { transform: rotate(-4deg) translate(3px, -2px); filter: drop-shadow(-3px 0 0 var(--accent)) drop-shadow(3px 0 0 var(--lavender)); }
+  100% { transform: rotate(-16deg) translate(-2px, 1px); }
+}
+@keyframes egg-flicker {
+  0%, 100% { text-shadow: 3px 3px 0 var(--ink); }
+  92% { text-shadow: -2px 0 0 var(--accent), 2px 0 0 var(--lavender), 3px 3px 0 var(--ink); }
+  96% { text-shadow: 2px 0 0 var(--accent), -2px 0 0 var(--lavender), 3px 3px 0 var(--ink); }
+}
+
+.err-layer { position: fixed; inset: 0; z-index: 900; pointer-events: none; overflow: hidden; }
+.err-win {
+  position: absolute; width: min(290px, calc(100vw - 16px)); pointer-events: auto;
+  background: var(--night-deep); color: var(--cream); border: var(--border); border-radius: 16px;
+  box-shadow: var(--shadow); font-size: .95rem; line-height: 1.4; overflow: hidden;
+}
+.err-bar {
+  display: flex; align-items: center; justify-content: space-between; gap: 8px;
+  padding: 6px 8px 6px 14px; font-weight: 900; border-bottom: var(--border);
+  background: var(--accent); color: var(--ink);
+}
+.err-bar span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.err-x {
+  flex: none; width: 24px; height: 24px; display: grid; place-items: center; padding: 0;
+  font-family: inherit; font-weight: 900; font-size: 1rem; line-height: 1; color: var(--ink); background: var(--cream);
+  border: 2px solid var(--edge); border-radius: 50%; cursor: pointer;
+}
+.err-body { display: flex; gap: 12px; align-items: flex-start; padding: 14px 14px 4px; }
+.err-body p { margin: 0; }
+.err-icon {
+  flex: none; width: 34px; height: 34px; display: grid; place-items: center;
+  font-weight: 1000; font-size: 1.15rem; line-height: 1; border-radius: 50%;
+  border: 2px solid var(--ink); box-shadow: 2px 2px 0 var(--ink);
+  background: var(--accent); color: var(--cream);
+}
+.err-actions { display: flex; justify-content: flex-end; gap: 8px; padding: 10px 14px 14px; }
+.err-actions button {
+  font: inherit; font-weight: 900; font-size: .85rem; color: var(--ink); background: var(--moon);
+  border: 2px solid var(--edge); border-radius: 999px; box-shadow: 2px 2px 0 var(--edge);
+  padding: 3px 14px; cursor: pointer;
+}
+.err-actions button + button { background: var(--lavender); }
+.err-actions button:hover, .err-x:hover { filter: brightness(1.08); }
+
+/* one look per Windows sound: Ding opens a Question, Critical Stop a Critical error (the base look above) */
+.err-win--question .err-bar { background: var(--violet); color: var(--cream); }
+.err-win--question .err-bar .err-x { background: var(--moon); }
+.err-win--question .err-icon { background: var(--violet); }
+.err-win.is-strong { box-shadow: var(--shadow-lg); }
+@media (prefers-reduced-motion: no-preference) {
+  .err-layer:not(.is-calm) .err-win { animation: err-pop .1s ease-out both; }
+  .err-layer:not(.is-calm) .err-win.is-strong { animation: err-pop .1s ease-out both, err-shake .25s ease-in-out; }
+  .err-layer:not(.is-calm) .err-win.is-closing { animation: err-close .15s ease-in forwards; }
+}
+.err-win.is-closing { opacity: 0; }
+/* fully visible from its first frame (so it lands on the beat), then settles from a little too big */
+@keyframes err-pop { from { transform: scale(1.08); } to { transform: none; } }
+@keyframes err-shake { 0%, 100% { translate: 0; } 25% { translate: -5px 2px; } 50% { translate: 4px -2px; } 75% { translate: -3px 1px; } }
+@keyframes err-close { from { opacity: 1; } to { transform: scale(.6); opacity: 0; } }
+
 /* App feature card (studio page) */
 .app-feature {
   display: grid; gap: 24px; align-items: center;

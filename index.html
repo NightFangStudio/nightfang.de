@@ -58,7 +58,7 @@
           <h3>No ads</h3>
           <p>Nothing flashing, nothing to skip, nobody paying to get your attention.</p>
         </div>
-        <div class="panel">
+        <div class="panel tracking-egg" role="button" tabindex="0" aria-pressed="false">
           <img src="/assets/deco/bat.svg" alt="" aria-hidden="true" width="56" height="28">
           <h3>No tracking</h3>
           <p>No analytics, no accounts, no data sent to us. Your stuff stays yours.</p>
@@ -140,6 +140,159 @@
       .then(() => { flight.cancel(); bat.classList.remove("is-flying"); return bat.animate([{ ...at(0, -36, .9), opacity: 0 }, { ...at(0, 0, 1), opacity: .95 }], { duration: 650, easing: "ease-out" }).finished; })
       .then(() => (busy = false));
   });
+})();
+
+/* Easter egg: click "No tracking" and the trackers we never installed start failing, to music. Error windows pop up on
+   the song wherever they open in the reference Windows 7 Sparta Remix video, Question or Critical error as there,
+   each moved onto the sound it belongs to in the song (/audio/sparta.json, made by scripts/sparta.py). Click the panel again, press Esc, or let the song end to close everything. */
+(() => {
+  const egg = document.querySelector(".tracking-egg");
+  if (!egg) return;
+  const calm = matchMedia("(prefers-reduced-motion: reduce)");
+  const LEAD = 16; /* ms early: a hit is when its sound starts, so this only covers the one-frame wait for the next paint */
+  const STACKS = 4; /* stacks on screen at once; when a new one opens, the oldest closes on that same beat */
+  /* one window per Windows sound in the song: Ding asks, Critical Stop fails */
+  const KINDS = [
+    { cls: "question", icon: "?", title: "Question", buttons: ["No", "Hell no"], text: [
+      "Allow tracking?",
+      "Accept all cookies?",
+      "Send usage data?",
+      "Share your location?",
+      "Turn on personalised ads?",
+      "Retry connection to tracker?" ] },
+    { cls: "critical", icon: "✕", title: "Critical error", buttons: ["OK"], text: [
+      "File Not Found",
+      "404 Not Found",
+      "tracker.exe is missing.",
+      "analytics.dll could not be loaded.",
+      "Exception 0xC0000005: access violation.",
+      "Error 500: Internal Server Error",
+      "Cookie not found.",
+      "User data: null" ] },
+  ];
+
+  /* where the nth window of a stack goes, relative to the first, for a step s (mirrored at random per stack) */
+  const PATTERNS = [
+    (n, s) => [n * s, n * s],                                   /* cascade */
+    (n, s) => [n * s * 2.2, n * s * .3],                        /* row */
+    (n, s) => [n * s * .3, n * s * 1.8],                        /* column */
+    (n, s) => [n * s * 1.8, (n % 2) * s * 2],                   /* zigzag */
+    (n, s) => [Math.sin(n * .7) * s * 4, (1 - Math.cos(n * .7)) * s * 4], /* arc */
+    (n, s) => [Math.ceil(n / 2) * s * 2, Math.floor(n / 2) * s * 2],     /* staircase */
+  ];
+
+  let ctx = null, song = null, source = null, startAt = 0, run = 0, hits = null, next = 0, frame = 0, layer = null, playing = false, seen = 0, cascade = null, stacks = [];
+
+  function spawn(kind, strong) {
+    const k = KINDS[kind] || KINDS[0];
+    const win = document.createElement("div");
+    win.className = `err-win err-win--${k.cls}` + (strong ? " is-strong" : "");
+    win.setAttribute("role", "presentation");
+    const text = k.text[seen++ % k.text.length];
+    win.innerHTML = (k.title ? `<div class="err-bar"><span>${k.title}</span><button type="button" class="err-x" tabindex="-1" aria-label="Close">×</button></div>` : "")
+      + `<div class="err-body"><span class="err-icon" aria-hidden="true">${k.icon}</span><p>${text}</p></div>`
+      + (k.buttons.length ? `<div class="err-actions">${k.buttons.map((b) => `<button type="button" tabindex="-1">${b}</button>`).join("")}</div>` : "");
+    layer.append(win);
+    /* patterned stacks at random spots: windows for the same sound stack on top of the last, laid out in a pattern
+       the stack picks at random (cascade, row, column, zigzag, arc, staircase), mirrored at random; a new sound (or a
+       full stack) starts a new stack, with a new pattern, somewhere else */
+    const w = win.offsetWidth, h = win.offsetHeight, step = innerWidth < 600 ? 16 : 26, M = 8, DEPTH = 5;
+    const rand = (a, b) => a + Math.random() * (b - a);
+    if (kind !== cascade.kind || cascade.n >= DEPTH) {
+      const s = step * rand(.8, 1.3), sx = Math.random() < .5 ? -1 : 1, sy = Math.random() < .5 ? -1 : 1;
+      const shape = PATTERNS[Math.floor(Math.random() * PATTERNS.length)];
+      const pts = Array.from({ length: DEPTH }, (_, n) => { const [px, py] = shape(n, s); return [px * sx, py * sy]; });
+      /* place the whole pattern on screen: its box must fit, then the origin is random within what is left */
+      const xs = pts.map((p) => p[0]), ys = pts.map((p) => p[1]);
+      const minX = Math.min(...xs), minY = Math.min(...ys);
+      const roomX = Math.max(0, innerWidth - w - M * 2 - (Math.max(...xs) - minX));
+      const roomY = Math.max(0, innerHeight - h - M * 2 - (Math.max(...ys) - minY));
+      cascade = { kind, n: 0, pts, x: M - minX + Math.random() * roomX, y: M - minY + Math.random() * roomY, wins: [] };
+      stacks.push(cascade);
+      if (stacks.length > STACKS) close(stacks.shift().wins);
+    }
+    const [px, py] = cascade.pts[cascade.n];
+    const x = cascade.x + px + rand(-2, 2), y = cascade.y + py + rand(-2, 2);
+    cascade.n++;
+    cascade.wins.push(win);
+    win.style.left = `${x}px`;
+    win.style.top = `${y}px`;
+    win.style.rotate = `${rand(-4, 4).toFixed(1)}deg`;
+  }
+
+  function close(wins) {
+    for (const w of wins) {
+      if (!w.isConnected) continue; /* already clicked away */
+      if (calm.matches) { w.remove(); continue; }
+      w.classList.add("is-closing");
+      setTimeout(() => w.remove(), 160);
+    }
+  }
+
+  /* where in the song the speakers are right now, in ms. getOutputTimestamp says which sample is leaving the speakers
+     at what moment, so Bluetooth and other output delays are already in it */
+  function heard() {
+    const ts = ctx.getOutputTimestamp ? ctx.getOutputTimestamp() : null;
+    const t = ts && ts.contextTime ? ts.contextTime + (performance.now() - ts.performanceTime) / 1000
+                                   : ctx.currentTime - (ctx.outputLatency || 0) - (ctx.baseLatency || 0);
+    return (t - startAt) * 1000;
+  }
+
+  function tick() {
+    if (!playing) return;
+    if (hits && source) {
+      const now = heard() + LEAD;
+      let due = [];
+      while (next < hits.length && hits[next][0] <= now) due.push(hits[next++]);
+      /* after a stall (background tab) only show the last few, not a flood */
+      for (const [, kind, power] of due.slice(-3)) spawn(kind, power >= 70);
+    }
+    frame = requestAnimationFrame(tick);
+  }
+
+  function start() {
+    playing = true; next = 0; seen = 0; cascade = { kind: -1 }; stacks = [];
+    egg.classList.add("is-on"); egg.setAttribute("aria-pressed", "true");
+    layer = document.createElement("div");
+    layer.className = "err-layer" + (calm.matches ? " is-calm" : "");
+    layer.setAttribute("aria-hidden", "true");
+    layer.addEventListener("click", (e) => { if (e.target.closest("button")) e.target.closest(".err-win").remove(); });
+    document.body.append(layer);
+    /* Web Audio, not an <audio> element: its clock says when sound actually reaches the speakers */
+    ctx = ctx || new AudioContext();
+    ctx.resume();
+    song = song || fetch("/audio/sparta.m4a").then((r) => r.arrayBuffer()).then((b) => ctx.decodeAudioData(b));
+    if (!hits) fetch("/audio/sparta.json").then((r) => r.json()).then((d) => (hits = d.hits)).catch(() => {});
+    const id = ++run; /* a quick stop and start must not leave the first start's song playing too */
+    song.then((buffer) => {
+      if (!playing || id !== run) return;
+      const gain = ctx.createGain(); gain.gain.value = .7;
+      source = ctx.createBufferSource(); source.buffer = buffer;
+      source.connect(gain).connect(ctx.destination);
+      source.onended = () => { if (playing) stop(); };
+      startAt = ctx.currentTime + .05;
+      source.start(startAt);
+    }).catch(() => { song = null; stop(); });
+    frame = requestAnimationFrame(tick);
+  }
+
+  function stop() {
+    if (!playing) return;
+    playing = false; cancelAnimationFrame(frame);
+    if (source) { source.onended = null; try { source.stop(); } catch {} source = null; }
+    egg.classList.remove("is-on"); egg.setAttribute("aria-pressed", "false");
+    const old = layer; layer = null;
+    const wins = [...old.children].reverse();
+    if (calm.matches || !wins.length) return old.remove();
+    /* close newest first, quickly */
+    wins.forEach((w, i) => setTimeout(() => w.classList.add("is-closing"), Math.min(i * 25, 600)));
+    setTimeout(() => old.remove(), Math.min(wins.length * 25, 600) + 250);
+  }
+
+  const toggle = () => (playing ? stop() : start());
+  egg.addEventListener("click", toggle);
+  egg.addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); toggle(); } });
+  addEventListener("keydown", (e) => { if (e.key === "Escape") stop(); });
 })();
 </script>
 </body>
